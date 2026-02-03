@@ -338,3 +338,16 @@ See `SPECIFICATION.md` for potential future features:
 ## Contributing
 
 Contributions are welcome! Please feel free to submit issues or pull requests.
+
+For detailed guidelines, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Documentation
+
+- **[README.md](README.md)** - Main documentation (you are here)
+- **[QUICKSTART.md](QUICKSTART.md)** - 5-minute getting started guide
+- **[EXAMPLES.md](EXAMPLES.md)** - Comprehensive usage examples
+- **[SPECIFICATION.md](SPECIFICATION.md)** - Technical specification
+- **[CONTRIBUTING.md](CONTRIBUTING.md)** - Contributor guidelines
+- **[CHANGELOG.md](CHANGELOG.md)** - Version history
+- **[CLAUDE.md](CLAUDE.md)** - Context for AI assistants
+- **[AGENTS.md](AGENTS.md)** - Specialized agent instructions
