@@ -1,9 +1,11 @@
 """PDF generation for flashcards."""
 
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 
+from PIL import Image as PILImage
 from reportlab.lib.units import mm
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 
 from src.config import Flashcard, PrintConfig
@@ -15,20 +17,21 @@ def mm_to_points(millimeters: float) -> float:
     return millimeters * mm
 
 
-def draw_card_border(c: canvas.Canvas, geom: CardGeometry):
+def draw_card_border(c: canvas.Canvas, geom: CardGeometry, config: PrintConfig):
     """
     Draw a border around a card.
 
     Args:
         c: ReportLab canvas
         geom: Card geometry
+        config: Print configuration
     """
     x = mm_to_points(geom.x)
     y = mm_to_points(geom.y)
     width = mm_to_points(geom.width)
     height = mm_to_points(geom.height)
 
-    c.setStrokeColorRGB(0.7, 0.7, 0.7)
+    c.setStrokeColorRGB(*config.border_color)
     c.setLineWidth(0.5)
     c.rect(x, y, width, height, stroke=1, fill=0)
 
@@ -64,43 +67,27 @@ def draw_cutting_guides(c: canvas.Canvas, layout, config: PrintConfig):
     c.setDash()
 
 
-def draw_card_text(
-    c: canvas.Canvas,
-    text: str,
-    geom: CardGeometry,
-    config: PrintConfig,
-):
+def wrap_text_to_lines(text: str, width: float, font_family: str, font_size: float, canvas_obj: canvas.Canvas) -> List[str]:
     """
-    Draw text centered in a card.
+    Wrap text into lines that fit within specified width.
 
     Args:
-        c: ReportLab canvas
-        text: Text to draw
-        geom: Card geometry
-        config: Print configuration
+        text: Text to wrap
+        width: Maximum width in points
+        font_family: Font family name
+        font_size: Font size in points
+        canvas_obj: Canvas object for width calculation
+
+    Returns:
+        List of wrapped lines
     """
-    # Calculate text area (with padding)
-    padding = mm_to_points(config.card_padding)
-    text_x = mm_to_points(geom.x) + padding
-    text_y = mm_to_points(geom.y) + padding
-    text_width = mm_to_points(geom.width) - 2 * padding
-    text_height = mm_to_points(geom.height) - 2 * padding
-
-    # Set font
-    c.setFont(config.font_family, config.font_size)
-
-    # Calculate center position
-    text_obj = c.beginText()
-    text_obj.setTextOrigin(0, 0)
-
-    # Simple word wrapping
     words = text.split()
     lines = []
     current_line = []
 
     for word in words:
         test_line = " ".join(current_line + [word])
-        if c.stringWidth(test_line, config.font_family, config.font_size) <= text_width:
+        if canvas_obj.stringWidth(test_line, font_family, font_size) <= width:
             current_line.append(word)
         else:
             if current_line:
@@ -113,17 +100,148 @@ def draw_card_text(
     if current_line:
         lines.append(" ".join(current_line))
 
-    # Calculate vertical centering
-    line_height = config.font_size * 1.2
-    total_height = len(lines) * line_height
-    start_y = text_y + (text_height + total_height) / 2 - line_height
+    return lines
+
+
+def calculate_optimal_font_size(
+    text: str,
+    text_width: float,
+    text_height: float,
+    initial_font_size: int,
+    min_font_size: int,
+    font_family: str,
+    canvas_obj: canvas.Canvas,
+) -> int:
+    """
+    Calculate optimal font size to fit text in available space.
+
+    Args:
+        text: Text to fit
+        text_width: Available width in points
+        text_height: Available height in points
+        initial_font_size: Starting font size
+        min_font_size: Minimum allowed font size
+        font_family: Font family name
+        canvas_obj: Canvas object for width calculation
+
+    Returns:
+        Optimal font size
+    """
+    current_size = initial_font_size
+
+    while current_size >= min_font_size:
+        lines = wrap_text_to_lines(text, text_width, font_family, current_size, canvas_obj)
+        line_height = current_size * 1.2
+        total_height = len(lines) * line_height
+
+        if total_height <= text_height:
+            return current_size
+
+        current_size -= 1
+
+    return min_font_size
+
+
+def draw_card_text(
+    c: canvas.Canvas,
+    text: str,
+    geom: CardGeometry,
+    config: PrintConfig,
+    image_path: Optional[str] = None,
+):
+    """
+    Draw text (and optional image) centered in a card with automatic font scaling.
+
+    Args:
+        c: ReportLab canvas
+        text: Text to draw
+        geom: Card geometry
+        config: Print configuration
+        image_path: Optional path to image file
+    """
+    # Calculate text area (with padding)
+    padding = mm_to_points(config.card_padding)
+    card_x = mm_to_points(geom.x)
+    card_y = mm_to_points(geom.y)
+    card_width = mm_to_points(geom.width)
+    card_height = mm_to_points(geom.height)
+
+    # Draw background color if specified
+    if config.background_color:
+        c.setFillColorRGB(*config.background_color)
+        c.rect(card_x, card_y, card_width, card_height, stroke=0, fill=1)
+
+    # Calculate available space for text and image
+    text_x = card_x + padding
+    text_y = card_y + padding
+    available_width = card_width - 2 * padding
+    available_height = card_height - 2 * padding
+
+    # Reserve space for image if provided
+    image_height = 0
+    if image_path and Path(image_path).exists():
+        # Reserve 40% of height for image
+        image_height = available_height * 0.4
+        available_height -= image_height + padding
+
+    # Calculate optimal font size if auto-scaling is enabled
+    if config.auto_scale_font:
+        font_size = calculate_optimal_font_size(
+            text, available_width, available_height,
+            config.font_size, config.min_font_size,
+            config.font_family, c
+        )
+    else:
+        font_size = config.font_size
+
+    # Wrap text into lines
+    lines = wrap_text_to_lines(text, available_width, config.font_family, font_size, c)
+
+    # Draw image if provided
+    if image_path and Path(image_path).exists() and image_height > 0:
+        try:
+            img = PILImage.open(image_path)
+            img_width, img_height = img.size
+            aspect_ratio = img_width / img_height
+
+            # Calculate image dimensions
+            display_height = image_height
+            display_width = display_height * aspect_ratio
+
+            # Scale if too wide
+            if display_width > available_width:
+                display_width = available_width
+                display_height = display_width / aspect_ratio
+
+            # Center image horizontally
+            img_x = text_x + (available_width - display_width) / 2
+            img_y = card_y + card_height - padding - display_height
+
+            c.drawImage(ImageReader(image_path), img_x, img_y,
+                       width=display_width, height=display_height,
+                       preserveAspectRatio=True)
+        except Exception:
+            # If image fails to load, continue without it
+            pass
+
+    # Calculate vertical position for text
+    line_height = font_size * 1.2
+    total_text_height = len(lines) * line_height
+
+    if image_height > 0:
+        # Position text below image
+        start_y = card_y + card_height - padding - image_height - padding - line_height
+    else:
+        # Center text vertically
+        start_y = text_y + (available_height + total_text_height) / 2 - line_height
 
     # Draw each line centered
-    c.setFillColorRGB(0, 0, 0)
+    c.setFillColorRGB(*config.text_color)
     for i, line in enumerate(lines):
-        line_width = c.stringWidth(line, config.font_family, config.font_size)
-        x = text_x + (text_width - line_width) / 2
+        line_width = c.stringWidth(line, config.font_family, font_size)
+        x = text_x + (available_width - line_width) / 2
         y = start_y - i * line_height
+        c.setFont(config.font_family, font_size)
         c.drawString(x, y, line)
 
 
@@ -181,9 +299,9 @@ def generate_pdf(
             geom = geometries[i]
 
             if config.show_borders:
-                draw_card_border(c, geom)
+                draw_card_border(c, geom, config)
 
-            draw_card_text(c, card.question, geom, config)
+            draw_card_text(c, card.question, geom, config, card.question_image)
 
         c.showPage()
 
@@ -205,9 +323,9 @@ def generate_pdf(
             geom = back_geometries[mirrored_idx]
 
             if config.show_borders:
-                draw_card_border(c, geom)
+                draw_card_border(c, geom, config)
 
-            draw_card_text(c, card.answer, geom, config)
+            draw_card_text(c, card.answer, geom, config, card.answer_image)
 
         c.showPage()
 

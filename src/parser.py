@@ -127,8 +127,19 @@ def parse_json(file_path: str) -> List[Flashcard]:
         if not question or not answer:
             raise ValueError(f"Card {i}: Both question and answer must be non-empty")
 
-        metadata = {k: v for k, v in card_data.items() if k not in ["question", "answer"]}
-        flashcards.append(Flashcard(question=question, answer=answer, metadata=metadata))
+        # Extract image paths if present
+        question_image = card_data.get("question_image")
+        answer_image = card_data.get("answer_image")
+
+        metadata = {k: v for k, v in card_data.items()
+                   if k not in ["question", "answer", "question_image", "answer_image"]}
+        flashcards.append(Flashcard(
+            question=question,
+            answer=answer,
+            metadata=metadata,
+            question_image=question_image,
+            answer_image=answer_image
+        ))
 
     return flashcards
 
@@ -198,8 +209,19 @@ def parse_yaml(file_path: str) -> List[Flashcard]:
         if not question or not answer:
             raise ValueError(f"Card {i}: Both question and answer must be non-empty")
 
-        metadata = {k: v for k, v in card_data.items() if k not in ["question", "answer"]}
-        flashcards.append(Flashcard(question=question, answer=answer, metadata=metadata))
+        # Extract image paths if present
+        question_image = card_data.get("question_image")
+        answer_image = card_data.get("answer_image")
+
+        metadata = {k: v for k, v in card_data.items()
+                   if k not in ["question", "answer", "question_image", "answer_image"]}
+        flashcards.append(Flashcard(
+            question=question,
+            answer=answer,
+            metadata=metadata,
+            question_image=question_image,
+            answer_image=answer_image
+        ))
 
     return flashcards
 

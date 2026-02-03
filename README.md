@@ -10,6 +10,10 @@ A Python application that generates two-sided PDF files containing flashcards fo
 - Support for A4 and Letter paper sizes
 - Portrait and landscape orientations
 - Customizable fonts and font sizes
+- **Automatic font scaling** to fit long text (Phase 3)
+- **Image support** on flashcards (Phase 3)
+- **Color customization** for text, background, and borders (Phase 3)
+- **8 pre-configured templates** for different styles (Phase 3)
 - Optional card borders
 - **Optional cutting guides** for easier card extraction
 - Proper alignment for duplex printing
@@ -55,6 +59,9 @@ Options:
   --orientation [portrait|landscape]
                                  Page orientation (default: portrait)
   --font TEXT                    Font family (default: Helvetica)
+  --template [default|classic|modern|high-contrast|pastel-blue|pastel-green|pastel-yellow|dark]
+                                 Use a pre-configured template (Phase 3)
+  --no-auto-scale                Disable automatic font scaling (Phase 3)
   --help                         Show this message and exit
 ```
 
@@ -88,6 +95,18 @@ python -m src.main input.csv -o output.pdf -f 16
 Generate 9 cards per page (3x3 grid):
 ```bash
 python -m src.main input.json -o output.pdf -n 9
+```
+
+Use a template for styled cards (Phase 3):
+```bash
+python -m src.main input.csv -o output.pdf --template classic
+python -m src.main input.json -o output.pdf --template pastel-blue
+python -m src.main input.yaml -o output.pdf --template dark
+```
+
+Disable automatic font scaling (Phase 3):
+```bash
+python -m src.main input.csv -o output.pdf --no-auto-scale
 ```
 
 ## Input Formats
@@ -151,7 +170,29 @@ flashcards:
     difficulty: easy
 ```
 
-**Note:** Extra fields (beyond `question` and `answer`) are stored as metadata but not displayed on the cards in Phase 2.
+### Images (Phase 3)
+
+You can add images to flashcards in JSON and YAML formats:
+
+```json
+[
+  {
+    "question": "What is this flag?",
+    "question_image": "path/to/flag.png",
+    "answer": "France"
+  },
+  {
+    "question": "Math diagram",
+    "question_image": "path/to/diagram.png",
+    "answer": "Solution",
+    "answer_image": "path/to/solution.png"
+  }
+]
+```
+
+Images are automatically scaled and positioned above the text on each card.
+
+**Note:** Extra fields (beyond `question`, `answer`, `question_image`, `answer_image`) are stored as metadata.
 
 See the `examples/` directory for complete examples of all formats.
 
@@ -220,6 +261,7 @@ flashcards/
 - **reportlab** - PDF generation
 - **click** - Command-line interface
 - **PyYAML** - YAML file parsing
+- **Pillow** - Image processing (Phase 3)
 - **pytest** - Testing framework
 - **pytest-cov** - Test coverage reporting
 - **black** - Code formatting
@@ -274,13 +316,24 @@ This project is open source and available under the MIT License.
 - Border and cutting guide options
 - Comprehensive test coverage
 
-### 🔜 Phase 3 (Future)
-See `SPECIFICATION.md` for planned Phase 3 features, including:
-- Text overflow handling (automatic font scaling)
-- Image support on flashcards
-- Color customization
-- Template system for different card styles
-- Web interface
+### ✅ Phase 3 (Completed)
+- **Automatic font scaling** - Text automatically scales down to fit within cards
+- **Image support** - Add images to question and answer sides via `question_image` and `answer_image` fields
+- **Color customization** - Control text color, background color, and border color
+- **Template system** - 8 pre-configured templates:
+  - `default` - Standard black on white
+  - `classic` - Cream background with borders
+  - `modern` - Minimal gray-blue design
+  - `high-contrast` - Maximum readability
+  - `pastel-blue`, `pastel-green`, `pastel-yellow` - Soft colored themes
+  - `dark` - Dark mode for reduced eye strain
+
+### 🔜 Phase 4 (Future)
+See `SPECIFICATION.md` for potential future features:
+- Web interface for browser-based generation
+- Advanced text formatting (bold, italic, lists)
+- QR codes and external links
+- Export to Anki/Quizlet formats
 
 ## Contributing
 

@@ -8,6 +8,7 @@ import click
 from src.config import PrintConfig
 from src.generator import generate_pdf
 from src.parser import parse_file
+from src.templates import apply_template, get_available_templates
 
 
 @click.command()
@@ -64,6 +65,17 @@ from src.parser import parse_file
     default="Helvetica",
     help="Font family (default: Helvetica)",
 )
+@click.option(
+    "--template",
+    "template",
+    type=click.Choice(list(get_available_templates().keys())),
+    help="Use a pre-configured template",
+)
+@click.option(
+    "--no-auto-scale",
+    is_flag=True,
+    help="Disable automatic font scaling",
+)
 def main(
     input_file: str,
     output_file: str,
@@ -74,6 +86,8 @@ def main(
     with_guides: bool,
     orientation: str,
     font_family: str,
+    template: str,
+    no_auto_scale: bool,
 ):
     """
     Generate a two-sided PDF with flashcards from an input file.
@@ -95,7 +109,13 @@ def main(
             font_size=font_size,
             show_borders=with_borders,
             show_guides=with_guides,
+            auto_scale_font=not no_auto_scale,
         )
+
+        # Apply template if specified
+        if template:
+            config = apply_template(config, template)
+            click.echo(f"Applied template: {template}")
 
         # Generate PDF
         click.echo(f"Generating PDF with {cards_per_page} cards per page...")

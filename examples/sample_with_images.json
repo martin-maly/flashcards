@@ -1,0 +1,21 @@
+[
+  {
+    "question": "What is the capital of France?",
+    "answer": "Paris"
+  },
+  {
+    "question": "What is this flag?",
+    "question_image": "examples/images/flag.png",
+    "answer": "Example flag image"
+  },
+  {
+    "question": "Math problem: What is 15 × 8?",
+    "answer": "120"
+  },
+  {
+    "question": "Identify this diagram",
+    "question_image": "examples/images/diagram.png",
+    "answer": "Example diagram",
+    "answer_image": "examples/images/answer_diagram.png"
+  }
+]

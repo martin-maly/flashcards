@@ -7,8 +7,8 @@ import pytest
 from reportlab.pdfgen import canvas
 
 from src.config import Flashcard, PrintConfig
-from src.generator import generate_pdf, mm_to_points, draw_cutting_guides
-from src.layout import calculate_layout
+from src.generator import generate_pdf, mm_to_points, draw_cutting_guides, draw_card_border
+from src.layout import calculate_layout, CardGeometry
 
 
 def test_mm_to_points():
@@ -219,6 +219,28 @@ def test_draw_cutting_guides():
 
         # Should not raise any exceptions
         draw_cutting_guides(c, layout, config)
+
+        c.save()
+        assert Path(temp_path).exists()
+    finally:
+        Path(temp_path).unlink()
+
+
+def test_draw_card_border():
+    """Test that card border can be drawn without errors."""
+    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as f:
+        temp_path = f.name
+
+    try:
+        config = PrintConfig(cards_per_page=4, border_color=(0.5, 0.5, 0.5))
+        layout = calculate_layout(config)
+        geom = CardGeometry(x=10, y=10, width=50, height=70)
+
+        page_size = (mm_to_points(layout.page_width), mm_to_points(layout.page_height))
+        c = canvas.Canvas(temp_path, pagesize=page_size)
+
+        # Should not raise any exceptions
+        draw_card_border(c, geom, config)
 
         c.save()
         assert Path(temp_path).exists()

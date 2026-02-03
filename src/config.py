@@ -1,7 +1,7 @@
 """Configuration classes for flashcard generation."""
 
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, Optional, Tuple
 
 
 @dataclass
@@ -17,6 +17,12 @@ class PrintConfig:
     show_guides: bool = False
     margin: float = 10.0  # mm
     card_padding: float = 5.0  # mm
+    auto_scale_font: bool = True  # Phase 3: Automatic font scaling
+    min_font_size: int = 6  # Phase 3: Minimum font size when scaling
+    background_color: Optional[Tuple[float, float, float]] = None  # Phase 3: RGB tuple (0-1)
+    text_color: Tuple[float, float, float] = (0, 0, 0)  # Phase 3: RGB tuple (0-1)
+    border_color: Tuple[float, float, float] = (0.7, 0.7, 0.7)  # Phase 3: RGB tuple (0-1)
+    template: Optional[str] = None  # Phase 3: Template name
 
     def __post_init__(self):
         """Validate configuration values."""
@@ -26,6 +32,16 @@ class PrintConfig:
             raise ValueError(f"paper_size must be 'a4' or 'letter', got {self.paper_size}")
         if self.orientation not in ["portrait", "landscape"]:
             raise ValueError(f"orientation must be 'portrait' or 'landscape', got {self.orientation}")
+        if self.min_font_size < 4 or self.min_font_size > self.font_size:
+            raise ValueError(f"min_font_size must be between 4 and font_size ({self.font_size})")
+
+        # Validate colors are in 0-1 range
+        for color_name, color in [("background_color", self.background_color),
+                                    ("text_color", self.text_color),
+                                    ("border_color", self.border_color)]:
+            if color is not None:
+                if len(color) != 3 or not all(0 <= c <= 1 for c in color):
+                    raise ValueError(f"{color_name} must be RGB tuple with values 0-1")
 
 
 @dataclass
@@ -35,6 +51,8 @@ class Flashcard:
     question: str
     answer: str
     metadata: dict = None
+    question_image: Optional[str] = None  # Phase 3: Path to image for question side
+    answer_image: Optional[str] = None  # Phase 3: Path to image for answer side
 
     def __post_init__(self):
         """Initialize metadata if not provided."""
