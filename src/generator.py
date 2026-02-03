@@ -33,6 +33,37 @@ def draw_card_border(c: canvas.Canvas, geom: CardGeometry):
     c.rect(x, y, width, height, stroke=1, fill=0)
 
 
+def draw_cutting_guides(c: canvas.Canvas, layout, config: PrintConfig):
+    """
+    Draw cutting guides (dashed lines) at card boundaries.
+
+    Args:
+        c: ReportLab canvas
+        layout: PageLayout object
+        config: Print configuration
+    """
+    c.setStrokeColorRGB(0.8, 0.8, 0.8)
+    c.setLineWidth(0.3)
+    c.setDash(3, 3)
+
+    page_width_pts = mm_to_points(layout.page_width)
+    page_height_pts = mm_to_points(layout.page_height)
+    margin_pts = mm_to_points(layout.margin)
+
+    # Draw vertical guides
+    for col in range(1, layout.cols):
+        x = mm_to_points(layout.margin + col * layout.card_width)
+        c.line(x, 0, x, page_height_pts)
+
+    # Draw horizontal guides
+    for row in range(1, layout.rows):
+        y = mm_to_points(layout.page_height - layout.margin - row * layout.card_height)
+        c.line(0, y, page_width_pts, y)
+
+    # Reset dash pattern
+    c.setDash()
+
+
 def draw_card_text(
     c: canvas.Canvas,
     text: str,
@@ -143,6 +174,9 @@ def generate_pdf(
         # FRONT PAGE (questions)
         geometries = layout.get_all_card_geometries()
 
+        if config.show_guides:
+            draw_cutting_guides(c, layout, config)
+
         for i, card in enumerate(page_cards):
             geom = geometries[i]
 
@@ -157,6 +191,9 @@ def generate_pdf(
         # When you flip the page over (along the long edge), the rightmost card
         # on the front becomes the leftmost card on the back
         back_geometries = layout.get_all_card_geometries()
+
+        if config.show_guides:
+            draw_cutting_guides(c, layout, config)
 
         for i, card in enumerate(page_cards):
             # Mirror the column position for back side

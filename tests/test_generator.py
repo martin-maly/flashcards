@@ -7,7 +7,8 @@ import pytest
 from reportlab.pdfgen import canvas
 
 from src.config import Flashcard, PrintConfig
-from src.generator import generate_pdf, mm_to_points
+from src.generator import generate_pdf, mm_to_points, draw_cutting_guides
+from src.layout import calculate_layout
 
 
 def test_mm_to_points():
@@ -166,3 +167,60 @@ def test_generate_pdf_creates_directory():
 
         assert output_path.exists()
         assert output_path.stat().st_size > 0
+
+
+def test_generate_pdf_with_guides():
+    """Test PDF generation with cutting guides enabled."""
+    flashcards = [
+        Flashcard("Question", "Answer"),
+    ]
+
+    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as f:
+        temp_path = f.name
+
+    try:
+        config = PrintConfig(cards_per_page=4, show_guides=True)
+        generate_pdf(flashcards, temp_path, config)
+
+        assert Path(temp_path).exists()
+        assert Path(temp_path).stat().st_size > 0
+    finally:
+        Path(temp_path).unlink()
+
+
+def test_generate_pdf_with_borders_and_guides():
+    """Test PDF generation with both borders and guides."""
+    flashcards = [Flashcard(f"Q{i}", f"A{i}") for i in range(4)]
+
+    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as f:
+        temp_path = f.name
+
+    try:
+        config = PrintConfig(cards_per_page=4, show_borders=True, show_guides=True)
+        generate_pdf(flashcards, temp_path, config)
+
+        assert Path(temp_path).exists()
+        assert Path(temp_path).stat().st_size > 0
+    finally:
+        Path(temp_path).unlink()
+
+
+def test_draw_cutting_guides():
+    """Test that cutting guides can be drawn without errors."""
+    with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as f:
+        temp_path = f.name
+
+    try:
+        config = PrintConfig(cards_per_page=4)
+        layout = calculate_layout(config)
+
+        page_size = (mm_to_points(layout.page_width), mm_to_points(layout.page_height))
+        c = canvas.Canvas(temp_path, pagesize=page_size)
+
+        # Should not raise any exceptions
+        draw_cutting_guides(c, layout, config)
+
+        c.save()
+        assert Path(temp_path).exists()
+    finally:
+        Path(temp_path).unlink()

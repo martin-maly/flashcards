@@ -7,7 +7,7 @@ import click
 
 from src.config import PrintConfig
 from src.generator import generate_pdf
-from src.parser import parse_csv
+from src.parser import parse_file
 
 
 @click.command()
@@ -47,6 +47,12 @@ from src.parser import parse_csv
     help="Include card borders",
 )
 @click.option(
+    "-g",
+    "--with-guides",
+    is_flag=True,
+    help="Include cutting guides",
+)
+@click.option(
     "--orientation",
     type=click.Choice(["portrait", "landscape"]),
     default="portrait",
@@ -65,18 +71,19 @@ def main(
     paper: str,
     font_size: int,
     with_borders: bool,
+    with_guides: bool,
     orientation: str,
     font_family: str,
 ):
     """
-    Generate a two-sided PDF with flashcards from a CSV file.
+    Generate a two-sided PDF with flashcards from an input file.
 
-    INPUT_FILE should be a CSV file with 'question' and 'answer' columns.
+    INPUT_FILE can be CSV, JSON, or YAML format with 'question' and 'answer' fields.
     """
     try:
-        # Parse input file
+        # Parse input file (auto-detect format)
         click.echo(f"Reading flashcards from {input_file}...")
-        flashcards = parse_csv(input_file)
+        flashcards = parse_file(input_file)
         click.echo(f"Loaded {len(flashcards)} flashcards")
 
         # Create configuration
@@ -87,6 +94,7 @@ def main(
             font_family=font_family,
             font_size=font_size,
             show_borders=with_borders,
+            show_guides=with_guides,
         )
 
         # Generate PDF
