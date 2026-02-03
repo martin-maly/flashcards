@@ -155,7 +155,6 @@ class PrintConfig:
 - Comprehensive testing
 - Documentation
 - Example files
-- Installation via pip
 
 ## Printing Guidelines
 
