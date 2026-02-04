@@ -53,8 +53,12 @@ class Flashcard:
     metadata: dict = None
     question_image: Optional[str] = None  # Phase 3: Path to image for question side
     answer_image: Optional[str] = None  # Phase 3: Path to image for answer side
+    number: Optional[str] = None  # Phase 5: Optional question number
 
     def __post_init__(self):
         """Initialize metadata if not provided."""
         if self.metadata is None:
             self.metadata = {}
+        # Convert number to string if provided as int
+        if self.number is not None:
+            self.number = str(self.number)

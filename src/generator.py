@@ -148,6 +148,7 @@ def draw_card_text(
     geom: CardGeometry,
     config: PrintConfig,
     image_path: Optional[str] = None,
+    card_number: Optional[str] = None,
 ):
     """
     Draw text (and optional image) centered in a card with automatic font scaling.
@@ -158,6 +159,7 @@ def draw_card_text(
         geom: Card geometry
         config: Print configuration
         image_path: Optional path to image file
+        card_number: Optional question number to display in top right corner (Phase 5)
     """
     # Calculate text area (with padding)
     padding = mm_to_points(config.card_padding)
@@ -171,11 +173,23 @@ def draw_card_text(
         c.setFillColorRGB(*config.background_color)
         c.rect(card_x, card_y, card_width, card_height, stroke=0, fill=1)
 
+    # Phase 5: Draw card number in top right corner if provided
+    number_height = 0
+    if card_number:
+        number_font_size = max(8, config.font_size * 0.6)  # Smaller font for number
+        c.setFont(config.font_family, number_font_size)
+        c.setFillColorRGB(0.5, 0.5, 0.5)  # Gray color for number
+        number_width = c.stringWidth(card_number, config.font_family, number_font_size)
+        number_x = card_x + card_width - padding - number_width
+        number_y = card_y + card_height - padding - number_font_size
+        c.drawString(number_x, number_y, card_number)
+        number_height = number_font_size + padding * 0.5  # Reserve space for number
+
     # Calculate available space for text and image
     text_x = card_x + padding
     text_y = card_y + padding
     available_width = card_width - 2 * padding
-    available_height = card_height - 2 * padding
+    available_height = card_height - 2 * padding - number_height
 
     # Reserve space for image if provided
     image_height = 0
@@ -325,7 +339,8 @@ def generate_pdf(
             if config.show_borders:
                 draw_card_border(c, geom, config)
 
-            draw_card_text(c, card.answer, geom, config, card.answer_image)
+            # Phase 5: Pass card number for answer side
+            draw_card_text(c, card.answer, geom, config, card.answer_image, card.number)
 
         c.showPage()
 

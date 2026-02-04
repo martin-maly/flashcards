@@ -7,6 +7,7 @@ This document provides comprehensive examples for using the flashcards PDF gener
 - [Layout Options](#layout-options)
 - [Styling and Templates](#styling-and-templates)
 - [Images](#images)
+- [Question Numbers](#question-numbers)
 - [Advanced Examples](#advanced-examples)
 
 ## Basic Usage
@@ -165,6 +166,57 @@ python -m src.main flashcards_with_images.json -o output.pdf
   question_image: "images/equation.png"
   answer: "x = 42"
   answer_image: "images/solution.png"
+```
+
+## Question Numbers
+
+Add optional question numbers to track card order. Numbers appear in the top right corner of the answer side.
+
+### JSON with Numbers
+```json
+[
+  {
+    "number": 1,
+    "question": "What is the capital of France?",
+    "answer": "Paris"
+  },
+  {
+    "number": 2,
+    "question": "What is 2 + 2?",
+    "answer": "4"
+  }
+]
+```
+
+### CSV with Numbers
+```csv
+number,question,answer
+1,What is the capital of France?,Paris
+2,What is 2 + 2?,4
+```
+
+### YAML with Numbers
+```yaml
+- number: 1
+  question: What is the capital of France?
+  answer: Paris
+
+- number: 2
+  question: What is 2 + 2?
+  answer: "4"
+```
+
+### Generate with Numbers
+```bash
+python -m src.main examples/sample_with_numbers.json -o output.pdf
+```
+
+Numbers support strings as well as integers:
+```json
+[
+  {"number": "Q1", "question": "First question", "answer": "First answer"},
+  {"number": "1.a", "question": "Sub-question", "answer": "Sub-answer"}
+]
 ```
 
 ## Advanced Examples

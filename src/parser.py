@@ -56,7 +56,10 @@ def parse_csv(file_path: str) -> List[Flashcard]:
             if not question or not answer:
                 raise ValueError(f"Row {row_num}: Both question and answer must be non-empty")
 
-            flashcards.append(Flashcard(question=question, answer=answer))
+            # Phase 5: Extract optional question number
+            number = row.get("number", "").strip() or None
+
+            flashcards.append(Flashcard(question=question, answer=answer, number=number))
 
     if not flashcards:
         raise ValueError("CSV file contains no flashcard data")
@@ -131,14 +134,18 @@ def parse_json(file_path: str) -> List[Flashcard]:
         question_image = card_data.get("question_image")
         answer_image = card_data.get("answer_image")
 
+        # Phase 5: Extract optional question number
+        number = card_data.get("number")
+
         metadata = {k: v for k, v in card_data.items()
-                   if k not in ["question", "answer", "question_image", "answer_image"]}
+                   if k not in ["question", "answer", "question_image", "answer_image", "number"]}
         flashcards.append(Flashcard(
             question=question,
             answer=answer,
             metadata=metadata,
             question_image=question_image,
-            answer_image=answer_image
+            answer_image=answer_image,
+            number=number,
         ))
 
     return flashcards
@@ -213,14 +220,18 @@ def parse_yaml(file_path: str) -> List[Flashcard]:
         question_image = card_data.get("question_image")
         answer_image = card_data.get("answer_image")
 
+        # Phase 5: Extract optional question number
+        number = card_data.get("number")
+
         metadata = {k: v for k, v in card_data.items()
-                   if k not in ["question", "answer", "question_image", "answer_image"]}
+                   if k not in ["question", "answer", "question_image", "answer_image", "number"]}
         flashcards.append(Flashcard(
             question=question,
             answer=answer,
             metadata=metadata,
             question_image=question_image,
-            answer_image=answer_image
+            answer_image=answer_image,
+            number=number,
         ))
 
     return flashcards

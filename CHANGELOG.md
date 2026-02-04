@@ -5,6 +5,27 @@ All notable changes to the Flashcards PDF Generator project will be documented i
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-02-03
+
+### Added
+
+#### Phase 5: Question Numbers
+- **Optional question number field** in input files (CSV, JSON, YAML)
+- Question numbers displayed in top right corner of answer cards
+- Support for both integer and string numbers (e.g., 1, "Q1", "1.a")
+- Numbers only displayed when present in input data
+- Gray color styling for numbers to distinguish from answer text
+- Smaller font size (60% of base) for unobtrusive display
+- Test suite for Phase 5 features (`test_phase5.py`)
+
+### Changed
+- Updated `Flashcard` dataclass with optional `number` field
+- Modified parsers (CSV, JSON, YAML) to extract number field
+- Enhanced `draw_card_text()` to accept and render card numbers
+- Updated documentation (README.md, CLAUDE.md, CHANGELOG.md)
+
+---
+
 ## [1.0.0] - 2024-02-02
 
 ### Added
@@ -130,4 +151,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+[1.1.0]: https://github.com/yourusername/flashcards/releases/tag/v1.1.0
 [1.0.0]: https://github.com/yourusername/flashcards/releases/tag/v1.0.0

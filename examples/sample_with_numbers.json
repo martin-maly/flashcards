@@ -1,0 +1,52 @@
+[
+  {
+    "number": 1,
+    "question": "What is the capital of France?",
+    "answer": "Paris"
+  },
+  {
+    "number": 2,
+    "question": "What is 2 + 2?",
+    "answer": "4"
+  },
+  {
+    "number": 3,
+    "question": "Who wrote Romeo and Juliet?",
+    "answer": "William Shakespeare"
+  },
+  {
+    "number": 4,
+    "question": "What is the chemical symbol for water?",
+    "answer": "H2O"
+  },
+  {
+    "number": 5,
+    "question": "What year did World War II end?",
+    "answer": "1945"
+  },
+  {
+    "number": 6,
+    "question": "What is the largest planet in our solar system?",
+    "answer": "Jupiter"
+  },
+  {
+    "number": 7,
+    "question": "Who painted the Mona Lisa?",
+    "answer": "Leonardo da Vinci"
+  },
+  {
+    "number": 8,
+    "question": "What is the speed of light?",
+    "answer": "299792458 m/s"
+  },
+  {
+    "number": 9,
+    "question": "What is the smallest prime number?",
+    "answer": "2"
+  },
+  {
+    "number": 10,
+    "question": "What is the square root of 144?",
+    "answer": "12"
+  }
+]

@@ -8,7 +8,7 @@ This document provides context for Claude (AI assistant) when working with this 
 
 **Tech Stack**: Python 3.8+, ReportLab (PDF), Click (CLI), Pillow (images), PyYAML
 
-**Current Version**: 1.0.0 (All phases 1-4 complete)
+**Current Version**: 1.1.0 (All phases 1-5 complete)
 
 ## Quick Navigation
 
@@ -37,7 +37,7 @@ PDF File (two-sided, aligned)
 
 ### Key Design Patterns
 
-1. **Dataclasses for Configuration**: `PrintConfig` and `Flashcard` use dataclasses with validation in `__post_init__`
+1. **Dataclasses for Configuration**: `PrintConfig` and `Flashcard` use dataclasses with validation in `__post_init__`. `Flashcard` includes optional `number` field (Phase 5) for question numbering.
 
 2. **Strategy Pattern for Parsing**: Different parsers (CSV/JSON/YAML) implement same interface, auto-detected by file extension
 
@@ -97,6 +97,21 @@ if image_path:
     image_height = available_height * 0.4
     available_height -= image_height + padding  # Text gets remaining space
 ```
+
+### Question Number Display (Phase 5)
+Location: `src/generator.py::draw_card_text()`
+
+Numbers are drawn in the top right corner of answer cards:
+```python
+if card_number:
+    number_font_size = max(8, config.font_size * 0.6)  # Smaller font
+    c.setFillColorRGB(0.5, 0.5, 0.5)  # Gray color
+    number_x = card_x + card_width - padding - number_width
+    number_y = card_y + card_height - padding - number_font_size
+    c.drawString(number_x, number_y, card_number)
+```
+
+**Important**: The number is only passed to `draw_card_text()` for answer cards, not question cards.
 
 ## Common Modification Patterns
 
@@ -162,6 +177,7 @@ To add CSV image support:
 - `test_generator.py` - PDF generation
 - `test_layout.py` - Layout calculations
 - `test_phase3.py` - Phase 3 features (images, colors, templates)
+- `test_phase5.py` - Phase 5 features (question numbers)
 - `test_integration.py` - End-to-end workflows
 
 ### Test Naming Convention
@@ -317,5 +333,5 @@ When resuming work:
 
 ---
 
-**Last Updated**: 2024-02-02 (Phase 4 completion)
-**Claude Sessions**: Original implementation completed in single session with phases 1-4
+**Last Updated**: 2026-02-03 (Phase 5 completion)
+**Claude Sessions**: Original implementation completed in single session with phases 1-4, Phase 5 added subsequently

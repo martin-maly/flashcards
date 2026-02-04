@@ -19,6 +19,7 @@ A Python application that generates two-sided PDF files containing flashcards fo
 - Proper alignment for duplex printing
 - UTF-8 support for international characters
 - Metadata support in JSON/YAML formats
+- **Question numbers** displayed on answer side (Phase 5)
 
 ## Installation
 
@@ -122,8 +123,16 @@ What is 2 + 2?,4
 Who wrote Romeo and Juliet?,William Shakespeare
 ```
 
+With optional question numbers (Phase 5):
+```csv
+number,question,answer
+1,What is the capital of France?,Paris
+2,What is 2 + 2?,4
+3,Who wrote Romeo and Juliet?,William Shakespeare
+```
+
 **Requirements:**
-- First row must contain headers: `question` and `answer`
+- First row must contain headers: `question` and `answer` (required), `number` (optional)
 - Both question and answer fields are required for each row
 - UTF-8 encoding is supported
 
@@ -134,6 +143,14 @@ Array format:
 [
   {"question": "What is the capital of France?", "answer": "Paris"},
   {"question": "What is 2 + 2?", "answer": "4"}
+]
+```
+
+With optional question numbers (Phase 5):
+```json
+[
+  {"number": 1, "question": "What is the capital of France?", "answer": "Paris"},
+  {"number": 2, "question": "What is 2 + 2?", "answer": "4"}
 ]
 ```
 
@@ -158,6 +175,17 @@ Or object format with metadata:
   answer: Paris
 
 - question: What is 2 + 2?
+  answer: "4"
+```
+
+With optional question numbers (Phase 5):
+```yaml
+- number: 1
+  question: What is the capital of France?
+  answer: Paris
+
+- number: 2
+  question: What is 2 + 2?
   answer: "4"
 ```
 
@@ -192,7 +220,7 @@ You can add images to flashcards in JSON and YAML formats:
 
 Images are automatically scaled and positioned above the text on each card.
 
-**Note:** Extra fields (beyond `question`, `answer`, `question_image`, `answer_image`) are stored as metadata.
+**Note:** Extra fields (beyond `question`, `answer`, `question_image`, `answer_image`, `number`) are stored as metadata.
 
 See the `examples/` directory for complete examples of all formats.
 
@@ -328,7 +356,13 @@ This project is open source and available under the MIT License.
   - `pastel-blue`, `pastel-green`, `pastel-yellow` - Soft colored themes
   - `dark` - Dark mode for reduced eye strain
 
-### 🔜 Phase 4 (Future)
+### ✅ Phase 5 (Completed)
+- **Question numbers** - Optional `number` field in input files (CSV, JSON, YAML)
+- Numbers are displayed in the top right corner of the answer side
+- Supports both integer and string numbers (e.g., "1", "Q1", "1.a")
+- Numbers are only displayed when present in the input data
+
+### 🔜 Future
 See `SPECIFICATION.md` for potential future features:
 - Web interface for browser-based generation
 - Advanced text formatting (bold, italic, lists)
